@@ -1,0 +1,23 @@
+<resources>
+    <color name="navy">#090A0F</color>
+    <string name="app_name">OpenMewTV</string>
+    <string name="title">TV channels</string>
+    <string name="permission">OpenMewTV needs permission to read TV listings.</string>
+    <string name="request">Request access</string>
+    <string name="denied">Access denied. Check app permissions in TV settings.</string>
+    <string name="loading">Loading channels…</string>
+    <string name="unavailable">Channel list unavailable.</string>
+    <string name="empty">No TV channels found. Check channel scanning and TV inputs in settings.</string>
+    <string name="retry">Try again</string>
+    <string name="unnamed">Unnamed channel</string>
+    <string name="tuning">Tuning…</string>
+    <string name="no_video">No video. Hold OK for two seconds to reopen this channel.</string>
+    <string name="blocked">Viewing blocked. Press OK to open the guide.</string>
+    <string name="station">%1$s  %2$s</string>
+    <string name="now_playing">%1$s\n%2$s</string>
+    <string name="unknown_number">Channel %1$s not found.</string>
+    <string name="guide_shortcut">→ / 🔵 TV guide</string>
+    <string name="dvb">Broadcast TV</string>
+    <string name="fi_missing">Finnish listings unavailable</string>
+    <string name="starred">★　%1$s</string>
+</resources>

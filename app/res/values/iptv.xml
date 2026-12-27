@@ -1,0 +1,16 @@
+<resources>
+    <string name="iptv">IPTV</string>
+    <string name="iptv_import">Import channels</string>
+    <string name="iptv_open">Send one YAML v1 file in 90 seconds over trusted Wi-Fi or Ethernet. HTTP is unencrypted. Use POST with this address and header. Confirm on TV.</string>
+    <string name="iptv_wait">Waiting for YAML</string>
+    <string name="iptv_check">Checking channels…</string>
+    <string name="iptv_approve">Apply changes</string>
+    <string name="iptv_review">Add %1$d · Update %2$d</string>
+    <string name="iptv_invalid">Invalid YAML or conflicting channels. Check version, IDs, numbers and addresses.</string>
+    <string name="iptv_failed">Import failed. Check the network and IPTV input.</string>
+    <string name="iptv_expired">Import closed or timed out. Start a new import to retry.</string>
+    <string name="iptv_saved">Channels imported</string>
+    <string name="iptv_same">No changes</string>
+    <string name="iptv_applying">Applying changes…</string>
+    <string name="iptv_source">Stream address changes</string>
+</resources>

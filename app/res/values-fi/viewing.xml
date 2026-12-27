@@ -1,0 +1,8 @@
+<resources>
+    <string name="move_up">Siirrä ylemmäs</string>
+    <string name="move_down">Siirrä alemmas</string>
+    <string name="aspect">Kuvasuhde</string>
+    <string name="automatic">Automaattinen</string>
+    <string name="language">Valikkokieli</string>
+    <string name="system_language">Järjestelmän kieli</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="watch_cancel">Peru kanavanvaihto</string>
+    <string name="watch_keep">Säilytä ajastus</string>
+    <string name="watch_replace">Korvataanko samanaikainen ajastus?</string>
+    <string name="watch_added">Katselu ajastettu</string>
+    <string name="watch_removed">Katseluajastus peruttu</string>
+    <string name="watch_soon">%1$s alkaa %2$d s kuluttua</string>
+    <string name="pick_day">Valitse päivä</string>
+    <string name="search_guide">Hae kanavaa tai ohjelmaa</string>
+    <string name="no_results">Ei tuloksia</string>
+    <string name="watch_mark">◷  %1$s</string>
+</resources>

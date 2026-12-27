@@ -1,0 +1,35 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="fi.rembo.openmewtv" android:versionCode="17" android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+    <uses-feature android:name="android.software.leanback" />
+    <uses-feature android:name="android.software.live_tv" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries><package android:name="fi.rembo.etvinput" /></queries>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="fi.rembo.etvinput.permission.REVIEW_CHANNELS" />
+    <application android:label="@string/app_name" android:allowBackup="false"
+        android:banner="@drawable/banner" android:icon="@drawable/banner"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <service android:name=".RemoteService" android:exported="true"
+            android:label="@string/remote_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/remote_service" />
+        </service>
+        <activity android:name=".MainActivity" android:launchMode="singleTask" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

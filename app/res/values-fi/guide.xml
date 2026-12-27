@@ -1,0 +1,15 @@
+<resources>
+    <string name="guide_title">Ohjelmaopas</string>
+    <string name="guide_loading">Haetaan ohjelmatietoja…</string>
+    <string name="guide_gap">Ei ohjelmatietoja</string>
+    <string name="guide_unknown">Nimi puuttuu</string>
+    <string name="guide_denied">Ei oikeutta lukea ohjelmatietoja</string>
+    <string name="guide_error">Ohjelmatietoja ei saatu</string>
+    <string name="guide_now">Nyt　%1$s</string>
+    <string name="guide_next">Seuraavaksi</string>
+    <string name="guide_range">%1$s–%2$s</string>
+    <string name="guide_hint">↑ ↓ Kanava　← → Ohjelma　OK Katso / Ajasta tai peru　MENU Päivä / Haku</string>
+    <string name="guide_clock">HH.mm</string>
+    <string name="guide_day">EEE d.M.</string>
+    <string name="guide_date">EEE d.M.　HH.mm</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="bar_next">Next</string>
+    <string name="bar_favorites">Favourites</string>
+    <string name="bar_settings">TV settings</string>
+    <string name="bar_duration">Channel banner duration</string>
+    <string name="bar_seconds">%1$d s</string>
+    <string name="bar_hide_next">Hide next programme</string>
+    <string name="bar_show_next">Show next programme</string>
+</resources>

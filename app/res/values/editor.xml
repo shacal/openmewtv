@@ -1,0 +1,11 @@
+<resources>
+    <string name="edit_channels">Edit channels</string>
+    <string name="only_favorites">Show favourites only</string>
+    <string name="show_non_favorites">Show non-favourites too</string>
+    <string name="add_favorite">Add to favourites</string>
+    <string name="remove_favorite">Remove from favourites</string>
+    <string name="hide_channel">Hide channel</string>
+    <string name="unhide_channel">Show channel</string>
+    <string name="hidden_channel">Hidden · %1$s</string>
+    <string name="last_channel">At least one channel must remain visible.</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="iptv">IPTV</string>
+    <string name="iptv_import">Tuo kanavia</string>
+    <string name="iptv_open">Lähetä yksi YAML v1 -tiedosto 90 sekunnissa luotetussa lähiverkossa. HTTP on salaamaton. Käytä POST-pyyntöä, alla olevaa osoitetta ja otsaketta. Vahvista TV:ssä.</string>
+    <string name="iptv_wait">Odotetaan YAML-tiedostoa</string>
+    <string name="iptv_check">Tarkistetaan kanavia…</string>
+    <string name="iptv_approve">Hyväksy muutokset</string>
+    <string name="iptv_review">Lisätään %1$d · Päivitetään %2$d</string>
+    <string name="iptv_invalid">Virheellinen YAML tai kanavaristiriita. Tarkista versio, tunnisteet, numerot ja osoitteet.</string>
+    <string name="iptv_failed">Tuonti epäonnistui. Tarkista lähiverkko ja IPTV-lähde.</string>
+    <string name="iptv_expired">Tuonti sulkeutui tai aikakatkaistiin. Yritä uudelleen aloittamalla uusi tuonti.</string>
+    <string name="iptv_saved">Kanavat tuotu</string>
+    <string name="iptv_same">Ei muutoksia</string>
+    <string name="iptv_applying">Tallennetaan muutoksia…</string>
+    <string name="iptv_source">Suoratoisto-osoite vaihtuu</string>
+</resources>

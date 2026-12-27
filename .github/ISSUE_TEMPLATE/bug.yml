@@ -1,0 +1,25 @@
+name: Bug report
+description: Describe a reproducible failure
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Omit identifiers, addresses, playlists, tokens and raw logs. Report vulnerabilities privately."
+  - type: input
+    id: device
+    attributes:
+      label: Device model or emulator, Android API level and public firmware version
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OpenMewTV and IPTV input versions
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true

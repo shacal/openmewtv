@@ -1,0 +1,10 @@
+<resources>
+    <string name="pause_tv">Pause live TV</string>
+    <string name="resume_tv">Resume TV</string>
+    <string name="record_tv">Record channel</string>
+    <string name="record_confirm">Recording ends when you leave TV. Start now?</string>
+    <string name="record_stop">Stop recording</string>
+    <string name="record_started">Recording requested</string>
+    <string name="record_saved">Recording saved</string>
+    <string name="record_error">Recording could not be confirmed</string>
+</resources>

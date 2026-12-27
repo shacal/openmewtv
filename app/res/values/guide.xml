@@ -1,0 +1,15 @@
+<resources>
+    <string name="guide_title">TV guide</string>
+    <string name="guide_loading">Loading listings…</string>
+    <string name="guide_gap">No listings</string>
+    <string name="guide_unknown">Untitled</string>
+    <string name="guide_denied">No access to TV listings</string>
+    <string name="guide_error">Listings unavailable</string>
+    <string name="guide_now">Now　%1$s</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_range">%1$s–%2$s</string>
+    <string name="guide_hint">↑ ↓ Channel　← → Programme　OK Watch / Set or cancel timer　MENU Day / Search</string>
+    <string name="guide_clock">HH:mm</string>
+    <string name="guide_day">EEE d MMM</string>
+    <string name="guide_date">EEE d MMM　HH:mm</string>
+</resources>

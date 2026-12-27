@@ -1,0 +1,7 @@
+{
+  "name": "openmewtv-xmltv",
+  "private": true,
+  "engines": { "node": ">=26" },
+  "scripts": { "test": "node --test *.test.mjs" },
+  "dependencies": { "sax": "1.6.1" }
+}

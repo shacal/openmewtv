@@ -1,0 +1,10 @@
+<resources>
+    <string name="tracks">Tekstitys ja ääni</string>
+    <string name="tracks_empty">Ääni- tai tekstitysraitoja ei ole saatavilla.</string>
+    <string name="track_audio">Ääni</string>
+    <string name="track_subtitle">Tekstitys</string>
+    <string name="track_subtitles_off">Pois</string>
+    <string name="track_numbered">%1$s %2$d</string>
+    <string name="track_unknown_language">Tuntematon kieli</string>
+    <string name="track_selected">%1$s, valittu</string>
+</resources>

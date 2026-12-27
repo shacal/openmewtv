@@ -1,0 +1,11 @@
+<resources>
+    <string name="edit_channels">Muokkaa kanavia</string>
+    <string name="only_favorites">Näytä vain suosikit</string>
+    <string name="show_non_favorites">Näytä myös muut kanavat</string>
+    <string name="add_favorite">Lisää suosikkeihin</string>
+    <string name="remove_favorite">Poista suosikeista</string>
+    <string name="hide_channel">Piilota kanava</string>
+    <string name="unhide_channel">Näytä kanava</string>
+    <string name="hidden_channel">Piilotettu · %1$s</string>
+    <string name="last_channel">Vähintään yhden kanavan on jäätävä näkyviin.</string>
+</resources>

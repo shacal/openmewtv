@@ -1,0 +1,4 @@
+<resources>
+    <string name="remote_label">OpenMewTV remote buttons</string>
+    <string name="remote_description">While the device is awake and unlocked, GUIDE opens the OpenMewTV guide and TV returns to live TV, even from other apps. The service blocks the four RemoteG20 app buttons. It does not read screen content or record key presses.</string>
+</resources>

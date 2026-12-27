@@ -1,0 +1,10 @@
+<resources>
+    <string name="reception">Vastaanotto</string>
+    <string name="strength_strong">Vahva signaali</string>
+    <string name="strength_weak">Heikko signaali</string>
+    <string name="strength_lost">Ei signaalia</string>
+    <string name="strength_unknown">Signaalin voimakkuus ei ole saatavilla</string>
+    <string name="scan_dvb">Avaa kanavahaku</string>
+    <string name="teletext">Teksti-TV</string>
+    <string name="unsupported_input">Ei saatavilla tällä lähteellä</string>
+</resources>

@@ -1,0 +1,10 @@
+version: 1
+channels:
+  - id: apple.gear1
+    number: 904
+    name: Apple Gear 1
+    url: https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/gear1/prog_index.m3u8
+  - id: apple.gear2
+    number: 905
+    name: Apple Gear 2
+    url: https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/gear2/prog_index.m3u8

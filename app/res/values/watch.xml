@@ -1,0 +1,12 @@
+<resources>
+    <string name="watch_cancel">Cancel switch</string>
+    <string name="watch_keep">Keep timer</string>
+    <string name="watch_replace">Replace the timer at this time?</string>
+    <string name="watch_added">Watch timer set</string>
+    <string name="watch_removed">Watch timer cancelled</string>
+    <string name="watch_soon">%1$s in %2$d s</string>
+    <string name="pick_day">Choose day</string>
+    <string name="search_guide">Find a channel or programme</string>
+    <string name="no_results">No matches</string>
+    <string name="watch_mark">◷  %1$s</string>
+</resources>

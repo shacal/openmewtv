@@ -1,0 +1,10 @@
+<resources>
+    <string name="reception">Reception</string>
+    <string name="strength_strong">Strong signal</string>
+    <string name="strength_weak">Weak signal</string>
+    <string name="strength_lost">Signal lost</string>
+    <string name="strength_unknown">Signal strength unavailable</string>
+    <string name="scan_dvb">Open channel scan</string>
+    <string name="teletext">Teletext</string>
+    <string name="unsupported_input">Unavailable on this input</string>
+</resources>

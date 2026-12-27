@@ -1,0 +1,10 @@
+<resources>
+    <string name="pause_tv">Keskeytä katselu</string>
+    <string name="resume_tv">Jatka katselua</string>
+    <string name="record_tv">Tallenna kanava</string>
+    <string name="record_confirm">Tallennus päättyy, kun poistut katselusta. Aloitetaanko?</string>
+    <string name="record_stop">Lopeta tallennus</string>
+    <string name="record_started">Tallennusta pyydetty</string>
+    <string name="record_saved">Tallennus valmis</string>
+    <string name="record_error">Tallennusta ei voitu vahvistaa</string>
+</resources>

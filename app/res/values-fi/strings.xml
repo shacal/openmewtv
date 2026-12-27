@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">OpenMewTV</string>
+    <string name="title">TV-kanavat</string>
+    <string name="permission">OpenMewTV tarvitsee luvan lukea television kanavaluetteloa.</string>
+    <string name="request">Pyydä lukulupaa</string>
+    <string name="denied">Lukulupaa ei myönnetty. Tarkista sovelluksen käyttöoikeudet television asetuksista.</string>
+    <string name="loading">Haetaan kanavia…</string>
+    <string name="unavailable">Kanavaluettelo ei ole käytettävissä.</string>
+    <string name="empty">TV-kanavia ei löytynyt. Tarkista kanavahaku ja TV-lähteet television asetuksista.</string>
+    <string name="retry">Yritä uudelleen</string>
+    <string name="unnamed">Nimetön kanava</string>
+    <string name="tuning">Avataan kanavaa…</string>
+    <string name="no_video">Ei kuvaa. Avaa kanava uudelleen pitämällä OK pohjassa kaksi sekuntia.</string>
+    <string name="blocked">Katselu on estetty. Avaa ohjelmaopas OK-painikkeella.</string>
+    <string name="station">%1$s  %2$s</string>
+    <string name="now_playing">%1$s\n%2$s</string>
+    <string name="unknown_number">Kanavaa %1$s ei löytynyt.</string>
+    <string name="guide_shortcut">→ / 🔵 Ohjelmaopas</string>
+    <string name="dvb">TV-lähetys</string>
+    <string name="fi_missing">Ei suomenkielisiä ohjelmatietoja</string>
+    <string name="starred">★　%1$s</string>
+</resources>
