@@ -22,7 +22,7 @@ import java.util.List;
 
 final class PlaybackSession {
     interface InputListener {
-        // The device's own input has not answered a tune at all.
+        // The device's own input is silent, or keeps tuning after every retry.
         void onInputStuck();
         void onInputAnswered();
         void onVideo();
@@ -30,6 +30,8 @@ final class PlaybackSession {
 
     private InputListener input;
     private boolean answered;
+    // True while every attempt on this channel has reported tuning at most.
+    private boolean onlyTuning;
     private static final String TAG = "OpenMewTV";
     private final PowerManager power;
     private boolean resumed;
@@ -77,10 +79,12 @@ final class PlaybackSession {
         input = listener;
     }
 
-    // Any callback is an answer, also a weak signal or a lost connection.
+    // A weak signal or a lost connection never counts as stuck.
     boolean inputStuck() {
+        boolean tuningForever = onlyTuning && retries >= MAX_RETRIES && !pending
+                && reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING;
         return active() && current != null && !healthy && !blocked && !connectionLost
-                && !answered && builtIn(current.input);
+                && (!answered || tuningForever) && builtIn(current.input);
     }
 
     private boolean builtIn(String id) {
@@ -93,6 +97,12 @@ final class PlaybackSession {
     private void answered() {
         if (answered) return;
         answered = true;
+        if (input != null) input.onInputAnswered();
+    }
+
+    private void notOnlyTuning() {
+        if (!onlyTuning) return;
+        onlyTuning = false;
         if (input != null) input.onInputAnswered();
     }
 
@@ -167,6 +177,7 @@ final class PlaybackSession {
         cancelRetry();
         current = channel;
         retries = 0;
+        onlyTuning = true;
         tune();
     }
 
@@ -176,6 +187,7 @@ final class PlaybackSession {
         if (!active() || current == null || blocked) return;
         cancelRetry();
         retries = 0;
+        onlyTuning = true;
         requestAudio();
         tune();
     }
@@ -293,6 +305,7 @@ final class PlaybackSession {
                 if (first) Log.i(TAG, "first video");
                 first = false;
                 answered();
+                notOnlyTuning();
                 if (input != null) input.onVideo();
                 cancelRetry();
                 healthy = true;
@@ -307,6 +320,7 @@ final class PlaybackSession {
             @Override public void onVideoUnavailable(String id, int reason) {
                 if (this != callback) return;
                 answered();
+                if (reason != TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING) notOnlyTuning();
                 PlaybackSession.this.reason = reason;
                 Log.i(TAG, "video unavailable reason=" + reason);
                 unavailable(reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING);
@@ -315,6 +329,7 @@ final class PlaybackSession {
             @Override public void onContentBlocked(String id, TvContentRating rating) {
                 if (this != callback) return;
                 answered();
+                notOnlyTuning();
                 view.setKeepScreenOn(false);
                 blocked = true;
                 healthy = false;
@@ -356,6 +371,7 @@ final class PlaybackSession {
         if (connectionLost || blocked) return;
         connectionLost = true;
         answered();
+        notOnlyTuning();
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         cancelRetry();
