@@ -11,6 +11,7 @@
     <string name="unnamed">Nimetön kanava</string>
     <string name="tuning">Avataan kanavaa…</string>
     <string name="no_video">Ei kuvaa. Avaa kanava uudelleen pitämällä OK pohjassa kaksi sekuntia.</string>
+    <string name="not_opened">Kanava ei auennut. Yritä uudelleen pitämällä OK pohjassa kaksi sekuntia. Jos muutkaan kanavat eivät aukea, käynnistä TV-laite uudelleen.</string>
     <string name="blocked">Katselu on estetty. Avaa ohjelmaopas OK-painikkeella.</string>
     <string name="station">%1$s  %2$s</string>
     <string name="now_playing">%1$s\n%2$s</string>

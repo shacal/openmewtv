@@ -12,6 +12,7 @@ import android.media.tv.TvView;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 import android.widget.TextView;
 
@@ -45,6 +46,9 @@ final class PlaybackSession {
     private boolean blocked;
     private boolean pending;
     private boolean connectionLost;
+    // Last unavailable reason of this tune, or -1 when the input has not answered.
+    private int reason = -1;
+    private long tuneStarted;
     private final Runnable retry = this::retry;
 
     PlaybackSession(TvView view, TextView notice, TuningView loader, TrackMenu tracks) {
@@ -212,6 +216,8 @@ final class PlaybackSession {
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         connectionLost = false;
+        reason = -1;
+        tuneStarted = SystemClock.elapsedRealtime();
         Log.i(TAG, "tune");
         healthy = blocked = false;
         view.setKeepScreenOn(false);
@@ -259,6 +265,7 @@ final class PlaybackSession {
 
             @Override public void onVideoUnavailable(String id, int reason) {
                 if (this != callback) return;
+                PlaybackSession.this.reason = reason;
                 Log.i(TAG, "video unavailable reason=" + reason);
                 unavailable(reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING);
             }
@@ -324,9 +331,13 @@ final class PlaybackSession {
         pending = false;
         if (current == null || healthy || blocked) return;
         if (!active() || retries >= MAX_RETRIES) {
-            Log.i(TAG, "retry stopped");
+            Log.w(TAG, "retry stopped retries=" + retries + " reason=" + reason
+                    + " lost=" + connectionLost + " ms=" + (SystemClock.elapsedRealtime() - tuneStarted));
             setTuning(false);
-            notice.setText(R.string.no_video);
+            // Retuning reuses the same input service, so it cannot clear a stuck tuner.
+            boolean stuck = connectionLost || reason == -1
+                    || reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING;
+            notice.setText(stuck ? R.string.not_opened : R.string.no_video);
             return;
         }
         retries++;
