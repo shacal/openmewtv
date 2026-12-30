@@ -1,4 +1,4 @@
 <resources>
     <string name="remote_label">OpenMewTV:n kaukosäätimen painikkeet</string>
-    <string name="remote_description">Kun laite on hereillä ja lukitus on avattu, GUIDE avaa OpenMewTV:n ohjelmaoppaan ja TV palauttaa suoraan lähetykseen myös muista sovelluksista. Palvelu estää RemoteG20:n neljä sovelluspainiketta. Se ei lue näytön sisältöä eikä tallenna painalluksia.</string>
+    <string name="remote_description">Kun laite on hereillä ja lukitus on avattu, GUIDE avaa OpenMewTV:n ohjelmaoppaan ja TV palauttaa suoraan lähetykseen myös muista sovelluksista. Palvelu estää RemoteG20:n neljä sovelluspainiketta. Jos laitteen oma viritin lakkaa vastaamasta, palvelu voi käynnistää laitteen uudelleen. Siitä näytetään ensin ilmoitus, jonka voi perua. Palvelu avaa silloin virtavalikon ja etsii uudelleenkäynnistyksen painikkeen. Se ei lue muuta näytön sisältöä eikä tallenna painalluksia.</string>
 </resources>

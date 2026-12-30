@@ -67,6 +67,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
             if (!started) return;
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 Log.i(TAG, "screen off");
+                closeRestart();
                 pendingRemote = 0;
                 dismissGuide();
                 clearBanner();
@@ -121,6 +122,13 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         }
     };
 
+    private static final int RESTART_NOTICE_MS = 15000;
+    // The input may still be starting soon after boot.
+    private static final int BOOT_MS = 120000;
+    private RestartHistory restarts;
+    private TvSheet restartNotice;
+    private final Runnable restartNow = () -> restartDevice();
+
     private boolean started;
     private final TrackMenu tracks = new TrackMenu();
     private boolean centerHeld;
@@ -147,6 +155,12 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         TuningView tuning = new TuningView(this, worker);
         root.addView(tuning, new FrameLayout.LayoutParams(dp(240), dp(104), Gravity.CENTER));
         playback = new PlaybackSession(player, notice, tuning, tracks);
+        restarts = new RestartHistory(getSharedPreferences("restart", MODE_PRIVATE));
+        playback.setInputListener(new PlaybackSession.InputListener() {
+            @Override public void onInputStuck() { offerRestart(); }
+            @Override public void onInputAnswered() { closeRestart(); }
+            @Override public void onVideo() { restarts.played(); }
+        });
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol || b - t != ob - ot) root.post(this::picture);
         });
@@ -667,6 +681,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
 
     @Override protected void onPause() {
         Log.i(TAG, "pause");
+        closeRestart();
         closeImport();
         timers.stop();
         playback.pause();
@@ -755,6 +770,43 @@ public final class MainActivity extends Activity implements RemoteService.Listen
     }
 
     private LiveRecording recording;
+
+    private void offerRestart() {
+        if (restartNotice != null || !ready() || recordingActive()
+                || SystemClock.elapsedRealtime() < BOOT_MS
+                || !restarts.allowed() || !RemoteService.canRestartDevice()) return;
+        Log.w(TAG, "restart offered");
+        clearBanner();
+        TvSheet sheet = TvSheet.ask(this, R.string.restart_title, R.string.restart_message,
+                new int[]{R.string.restart_cancel, R.string.restart_now}, index -> {
+                    if (index == 1) restartDevice();
+                    else restartCancelled();
+                });
+        restartNotice = sheet;
+        sheet.setOnCancelListener(dialog -> restartCancelled());
+        root.postDelayed(restartNow, RESTART_NOTICE_MS);
+    }
+
+    private void restartCancelled() {
+        Log.i(TAG, "restart cancelled");
+        restarts.cancelled();
+        closeRestart();
+    }
+
+    private void closeRestart() {
+        root.removeCallbacks(restartNow);
+        TvSheet sheet = restartNotice;
+        restartNotice = null;
+        if (sheet != null) sheet.dismiss();
+    }
+
+    private void restartDevice() {
+        closeRestart();
+        // The input, the recording or the service may have changed during the notice.
+        if (!hasResumed || !playback.inputStuck() || recordingActive()
+                || !RemoteService.canRestartDevice() || !restarts.restarting()) return;
+        RemoteService.restartDevice();
+    }
 
     private boolean recordingActive() {
         return recording != null && recording.active();

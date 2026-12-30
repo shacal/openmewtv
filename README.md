@@ -135,6 +135,13 @@ Hold OK for two seconds to reopen a frozen channel. The optional accessibility
 service handles GUIDE and TV on supported remotes and suppresses app shortcuts
 delivered to it. Firmware can intercept keys before Android delivers them.
 
+If the device's own tuner does not answer for 15 seconds, the same service can
+restart the device from Android's power menu. A notice comes first and can be
+cancelled. The app does not restart the device during its own recording, in the
+first two minutes after boot, or within 30 minutes of the last restart or
+cancellation. It does not try again until a channel has played. Without the
+service, or without Restart in the power menu, the app only shows a message.
+
 [Emulator observations and outstanding checks](docs/emulator-qa.md)
 
 ## Build and checks

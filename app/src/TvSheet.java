@@ -81,6 +81,14 @@ final class TvSheet extends Dialog {
         return sheet;
     }
 
+    static TvSheet ask(Activity owner, int title, int message, int[] labels, IntConsumer pick) {
+        List<String> items = new java.util.ArrayList<>();
+        for (int label : labels) items.add(owner.getString(label));
+        TvSheet sheet = new TvSheet(owner, owner.getString(title), owner.getString(message), items, pick);
+        sheet.open(0);
+        return sheet;
+    }
+
     static void message(Activity owner, int title, int message) {
         new TvSheet(owner, owner.getString(title), owner.getString(message),
                 Arrays.asList(owner.getString(android.R.string.ok)), null).open(0);

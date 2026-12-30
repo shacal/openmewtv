@@ -2,11 +2,13 @@ package fi.rembo.openmewtv;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvView;
 import android.os.Handler;
@@ -19,6 +21,15 @@ import android.widget.TextView;
 import java.util.List;
 
 final class PlaybackSession {
+    interface InputListener {
+        // The device's own input has not answered a tune at all.
+        void onInputStuck();
+        void onInputAnswered();
+        void onVideo();
+    }
+
+    private InputListener input;
+    private boolean answered;
     private static final String TAG = "OpenMewTV";
     private final PowerManager power;
     private boolean resumed;
@@ -60,6 +71,29 @@ final class PlaybackSession {
         history = context.getSharedPreferences("playback", Context.MODE_PRIVATE);
         power = context.getSystemService(PowerManager.class);
         audio = context.getSystemService(AudioManager.class);
+    }
+
+    void setInputListener(InputListener listener) {
+        input = listener;
+    }
+
+    // Any callback is an answer, also a weak signal or a lost connection.
+    boolean inputStuck() {
+        return active() && current != null && !healthy && !blocked && !connectionLost
+                && !answered && builtIn(current.input);
+    }
+
+    private boolean builtIn(String id) {
+        TvInputManager inputs = view.getContext().getSystemService(TvInputManager.class);
+        TvInputInfo info = inputs == null ? null : inputs.getTvInputInfo(id);
+        return info != null && (info.getServiceInfo().applicationInfo.flags
+                & ApplicationInfo.FLAG_SYSTEM) != 0;
+    }
+
+    private void answered() {
+        if (answered) return;
+        answered = true;
+        if (input != null) input.onInputAnswered();
     }
 
     Channel lastSuccessful(List<Channel> channels) {
@@ -216,6 +250,7 @@ final class PlaybackSession {
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         connectionLost = false;
+        answered = false;
         reason = -1;
         tuneStarted = SystemClock.elapsedRealtime();
         Log.i(TAG, "tune");
@@ -231,12 +266,14 @@ final class PlaybackSession {
 
             @Override public void onTimeShiftStatusChanged(String id, int status) {
                 if (this != callback) return;
+                answered();
                 shiftAvailable = status == TvInputManager.TIME_SHIFT_STATUS_AVAILABLE;
                 if (!shiftAvailable) shifted = false;
             }
 
             @Override public void onSignalStrengthUpdated(String id, int value) {
                 if (this != callback) return;
+                answered();
                 switch (value) {
                     case TvInputManager.SIGNAL_STRENGTH_STRONG: strength = R.string.strength_strong; break;
                     case TvInputManager.SIGNAL_STRENGTH_WEAK: strength = R.string.strength_weak; break;
@@ -246,13 +283,17 @@ final class PlaybackSession {
             }
 
             @Override public void onTracksChanged(String id, List<android.media.tv.TvTrackInfo> available) {
-                if (this == callback && available != null) tracks.restore(view, available);
+                if (this != callback) return;
+                answered();
+                if (available != null) tracks.restore(view, available);
             }
 
             @Override public void onVideoAvailable(String id) {
                 if (this != callback || blocked) return;
                 if (first) Log.i(TAG, "first video");
                 first = false;
+                answered();
+                if (input != null) input.onVideo();
                 cancelRetry();
                 healthy = true;
                 retries = 0;
@@ -265,6 +306,7 @@ final class PlaybackSession {
 
             @Override public void onVideoUnavailable(String id, int reason) {
                 if (this != callback) return;
+                answered();
                 PlaybackSession.this.reason = reason;
                 Log.i(TAG, "video unavailable reason=" + reason);
                 unavailable(reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING);
@@ -272,6 +314,7 @@ final class PlaybackSession {
 
             @Override public void onContentBlocked(String id, TvContentRating rating) {
                 if (this != callback) return;
+                answered();
                 view.setKeepScreenOn(false);
                 blocked = true;
                 healthy = false;
@@ -312,6 +355,7 @@ final class PlaybackSession {
         // timeout for a connected tuner that is still acquiring a signal.
         if (connectionLost || blocked) return;
         connectionLost = true;
+        answered();
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         cancelRetry();
@@ -330,6 +374,7 @@ final class PlaybackSession {
     private void retry() {
         pending = false;
         if (current == null || healthy || blocked) return;
+        if (input != null && inputStuck()) input.onInputStuck();
         if (!active() || retries >= MAX_RETRIES) {
             Log.w(TAG, "retry stopped retries=" + retries + " reason=" + reason
                     + " lost=" + connectionLost + " ms=" + (SystemClock.elapsedRealtime() - tuneStarted));
