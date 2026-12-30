@@ -334,7 +334,8 @@ final class PlaybackSession {
             Log.w(TAG, "retry stopped retries=" + retries + " reason=" + reason
                     + " lost=" + connectionLost + " ms=" + (SystemClock.elapsedRealtime() - tuneStarted));
             setTuning(false);
-            // Retuning reuses the same input service, so it cannot clear a stuck tuner.
+            // Retuning recreates the input service but keeps its process, so a tuner stuck
+            // in the process or below it can survive every attempt.
             boolean stuck = connectionLost || reason == -1
                     || reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING;
             notice.setText(stuck ? R.string.not_opened : R.string.no_video);
