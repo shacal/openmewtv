@@ -12,6 +12,7 @@
     <string name="unnamed">Unnamed channel</string>
     <string name="tuning">Tuning…</string>
     <string name="no_video">No video. Hold OK for two seconds to reopen this channel.</string>
+    <string name="not_opened">The channel did not open. Hold OK for two seconds to try again. If other channels fail too, restart the TV device.</string>
     <string name="blocked">Viewing blocked. Press OK to open the guide.</string>
     <string name="station">%1$s  %2$s</string>
     <string name="now_playing">%1$s\n%2$s</string>

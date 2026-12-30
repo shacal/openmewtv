@@ -36,6 +36,7 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvView;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -81,7 +82,10 @@ public final class MainActivity extends Activity implements RemoteService.Listen
     private static final String READ = "android.permission.READ_TV_LISTINGS";
     private static final int REQUEST = 1;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private static final int READ_TIMEOUT_MS = 10000;
+    private static final int READ_ATTEMPTS = 2;
     private int generation;
+    private Runnable readTimeout;
     private boolean denied;
     private FrameLayout root;
     private LinearLayout menu;
@@ -256,13 +260,34 @@ public final class MainActivity extends Activity implements RemoteService.Listen
 
     private void refresh() {
         int current = ++generation;
+        cancelReadTimeout();
         if (checkSelfPermission(READ) != PackageManager.PERMISSION_GRANTED) {
             message(denied ? R.string.denied : R.string.permission, R.string.request,
                     v -> requestPermissions(new String[]{READ}, REQUEST));
             return;
         }
         message(R.string.loading, 0, null);
-        worker.execute(() -> {
+        startRead(current, 1);
+    }
+
+    private void cancelReadTimeout() {
+        if (readTimeout != null) root.removeCallbacks(readTimeout);
+        readTimeout = null;
+    }
+
+    // A provider call can block without failing, for example after standby. It cannot
+    // be cancelled, so each attempt has its own thread and the first result wins.
+    private void startRead(int current, int attempt) {
+        long since = SystemClock.elapsedRealtime();
+        Log.i(TAG, "channel read " + attempt);
+        readTimeout = () -> {
+            if (current != generation) return;
+            Log.w(TAG, "channel read " + attempt + " timed out");
+            if (attempt < READ_ATTEMPTS) startRead(current, attempt + 1);
+            else showRetry(R.string.unavailable);
+        };
+        root.postDelayed(readTimeout, READ_TIMEOUT_MS);
+        new Thread(() -> {
             List<Channel> channels = new ArrayList<>();
             List<String> labels = new ArrayList<>();
             java.util.Set<Long> broadcast = new java.util.HashSet<>();
@@ -271,12 +296,19 @@ public final class MainActivity extends Activity implements RemoteService.Listen
             } catch (RuntimeException unavailable) {
                 // Some TVs restrict provider access even with the listings permission.
                 runOnUiThread(() -> {
-                    if (current == generation) showRetry(R.string.unavailable);
+                    if (current != generation) return;
+                    Log.w(TAG, "channel read " + attempt + " failed");
+                    cancelReadTimeout();
+                    showRetry(R.string.unavailable);
                 });
                 return;
             }
             runOnUiThread(() -> {
                 if (current != generation) return;
+                // Discard any other attempt that finishes later.
+                generation++;
+                cancelReadTimeout();
+                Log.i(TAG, "channel read " + attempt + " done ms=" + (SystemClock.elapsedRealtime() - since));
                 if (channels.isEmpty()) {
                     message(R.string.empty, R.string.bar_settings, v ->
                             TvSheet.show(this, getString(R.string.bar_settings),
@@ -305,7 +337,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
                 list.setVisibility(View.VISIBLE);
                 routeLaunch();
             });
-        });
+        }, "channel-read").start();
     }
 
     private boolean isHome(Intent intent) {
@@ -986,6 +1018,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         root.removeCallbacks(held);
         centerHeld = false;
         generation++;
+        cancelReadTimeout();
         clearBanner();
         dismissGuide();
         if (recordingActive()) recording.stop();
