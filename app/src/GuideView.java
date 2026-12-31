@@ -86,7 +86,11 @@ public final class GuideView extends FrameLayout {
         }
         Locale locale = context.getResources().getConfiguration().getLocales().get(0);
         clock = new SimpleDateFormat(context.getString(R.string.guide_clock), locale);
-        day = new SimpleDateFormat(context.getString(R.string.guide_day), locale);
+        // English and Finnish have a chosen format. Other languages use Android's own order.
+        String language = locale.getLanguage();
+        day = new SimpleDateFormat(language.equals("en") || language.equals("fi")
+                ? context.getString(R.string.guide_day)
+                : android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale);
         video.addRoundRect(VIDEO_X, VIDEO_Y, VIDEO_X + VIDEO_WIDTH, VIDEO_Y + VIDEO_HEIGHT,
                 12, 12, Path.Direction.CW);
         setBackgroundColor(android.graphics.Color.TRANSPARENT);

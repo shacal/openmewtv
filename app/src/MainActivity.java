@@ -894,6 +894,36 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         player.setLayoutParams(new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
     }
 
+    // Lists the languages of res/xml/locales.xml, each under its own name.
+    @android.annotation.TargetApi(33)
+    private void chooseLanguage() {
+        android.os.LocaleList supported = new android.app.LocaleConfig(this).getSupportedLocales();
+        if (supported == null) return;
+        android.app.LocaleManager manager = getSystemService(android.app.LocaleManager.class);
+        android.os.LocaleList chosen = manager.getApplicationLocales();
+        List<java.util.Locale> languages = new ArrayList<>();
+        for (int i = 0; i < supported.size(); i++) languages.add(supported.get(i));
+        java.text.Collator order = java.text.Collator.getInstance(java.util.Locale.ROOT);
+        languages.sort((a, b) -> order.compare(languageName(a), languageName(b)));
+        String[] names = new String[languages.size() + 1];
+        names[0] = getString(R.string.system_language);
+        int focus = 0;
+        for (int i = 0; i < languages.size(); i++) {
+            names[i + 1] = languageName(languages.get(i));
+            if (!chosen.isEmpty() && languages.get(i).equals(
+                    supported.getFirstMatch(new String[]{chosen.get(0).toLanguageTag()}))) focus = i + 1;
+        }
+        TvSheet.show(this, getString(R.string.language), names, focus, i -> manager.setApplicationLocales(
+                i == 0 ? android.os.LocaleList.getEmptyLocaleList()
+                        : new android.os.LocaleList(languages.get(i - 1))));
+    }
+
+    private static String languageName(java.util.Locale language) {
+        String name = language.getDisplayName(language);
+        int first = name.offsetByCodePoints(0, 1);
+        return name.substring(0, first).toUpperCase(language) + name.substring(first);
+    }
+
     private void barSettings() {
         clearBanner();
         android.content.SharedPreferences prefs = getSharedPreferences("viewing", MODE_PRIVATE);
@@ -909,12 +939,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
                 reception();
             } else if (index == 4) {
                 if (android.os.Build.VERSION.SDK_INT >= 33) {
-                    android.app.LocaleManager locales = getSystemService(android.app.LocaleManager.class);
-                    String tag = locales.getApplicationLocales().toLanguageTags();
-                    TvSheet.show(this, choices[index], new String[]{getString(R.string.system_language),
-                            "Suomi", "English"}, tag.startsWith("fi") ? 1 : tag.startsWith("en") ? 2 : 0,
-                            i -> locales.setApplicationLocales(android.os.LocaleList.forLanguageTags(
-                                    i == 1 ? "fi-FI" : i == 2 ? "en-US" : "")));
+                    chooseLanguage();
                 } else startActivity(new Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS));
             } else if (index == 3) {
                 TvSheet.show(this, choices[index], new String[]{getString(R.string.automatic), "4:3", "16:9"},
