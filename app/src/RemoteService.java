@@ -21,10 +21,13 @@ public final class RemoteService extends AccessibilityService {
 
     // Activity lifecycle and AccessibilityService callbacks run on the main thread.
     private static WeakReference<Listener> listener = new WeakReference<>(null);
+    private static RemoteService running;
+    private DeviceRestart restart;
     private final RemoteKeys keys = new RemoteKeys();
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             keys.reset();
+            cancelRestart();
         }
     };
 
@@ -33,7 +36,34 @@ public final class RemoteService extends AccessibilityService {
         registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
     }
 
+    @Override protected void onServiceConnected() {
+        running = this;
+    }
+
+    // Only the enabled service can open Android's power menu.
+    static boolean canRestartDevice() {
+        return running != null && DeviceRestart.create(running) != null;
+    }
+
+    static void restartDevice() {
+        if (running == null) return;
+        running.cancelRestart();
+        running.restart = DeviceRestart.create(running);
+        if (running.restart != null) running.restart.start();
+    }
+
+    private void cancelRestart() {
+        if (restart != null) restart.cancel();
+        restart = null;
+    }
+
+    private void disconnect() {
+        cancelRestart();
+        if (running == this) running = null;
+    }
+
     @Override public void onDestroy() {
+        disconnect();
         unregisterReceiver(screenOff);
         super.onDestroy();
     }
@@ -95,6 +125,7 @@ public final class RemoteService extends AccessibilityService {
 
     @Override public boolean onUnbind(Intent intent) {
         keys.reset();
+        disconnect();
         return super.onUnbind(intent);
     }
 }

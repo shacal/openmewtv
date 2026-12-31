@@ -2,11 +2,13 @@ package fi.rembo.openmewtv;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvView;
 import android.os.Handler;
@@ -19,6 +21,17 @@ import android.widget.TextView;
 import java.util.List;
 
 final class PlaybackSession {
+    interface InputListener {
+        // The device's own input is silent, or keeps tuning after every retry.
+        void onInputStuck();
+        void onInputAnswered();
+        void onVideo();
+    }
+
+    private InputListener input;
+    private boolean answered;
+    // True while every attempt on this channel has reported tuning at most.
+    private boolean onlyTuning;
     private static final String TAG = "OpenMewTV";
     private final PowerManager power;
     private boolean resumed;
@@ -30,6 +43,7 @@ final class PlaybackSession {
     private final Runnable releaseFocus = this::releaseAudio;
     private final Runnable retryFocus = this::retryAudio;
     private static final int TIMEOUT_MS = 15000;
+    private static final int SILENT_MS = 10000;
     private static final int MAX_RETRIES = 2;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TvView view;
@@ -50,6 +64,7 @@ final class PlaybackSession {
     private int reason = -1;
     private long tuneStarted;
     private final Runnable retry = this::retry;
+    private final Runnable silent = this::reportStuck;
 
     PlaybackSession(TvView view, TextView notice, TuningView loader, TrackMenu tracks) {
         this.tracks = tracks;
@@ -60,6 +75,41 @@ final class PlaybackSession {
         history = context.getSharedPreferences("playback", Context.MODE_PRIVATE);
         power = context.getSystemService(PowerManager.class);
         audio = context.getSystemService(AudioManager.class);
+    }
+
+    void setInputListener(InputListener listener) {
+        input = listener;
+    }
+
+    // A weak signal or a lost connection never counts as stuck.
+    boolean inputStuck() {
+        boolean tuningForever = onlyTuning && retries >= MAX_RETRIES && !pending
+                && reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING;
+        return active() && current != null && !healthy && !blocked && !connectionLost
+                && (!answered || tuningForever) && builtIn(current.input);
+    }
+
+    private boolean builtIn(String id) {
+        TvInputManager inputs = view.getContext().getSystemService(TvInputManager.class);
+        TvInputInfo info = inputs == null ? null : inputs.getTvInputInfo(id);
+        return info != null && (info.getServiceInfo().applicationInfo.flags
+                & ApplicationInfo.FLAG_SYSTEM) != 0;
+    }
+
+    private void reportStuck() {
+        if (input != null && inputStuck()) input.onInputStuck();
+    }
+
+    private void answered() {
+        if (answered) return;
+        answered = true;
+        if (input != null) input.onInputAnswered();
+    }
+
+    private void notOnlyTuning() {
+        if (!onlyTuning) return;
+        onlyTuning = false;
+        if (input != null) input.onInputAnswered();
     }
 
     Channel lastSuccessful(List<Channel> channels) {
@@ -102,6 +152,7 @@ final class PlaybackSession {
         updateLoader();
         // Keep the in-flight tune across a brief pause (including singleTask HOME).
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(silent);
         handler.removeCallbacks(retryFocus);
         focusRetries = 0;
         handler.removeCallbacks(releaseFocus);
@@ -133,6 +184,7 @@ final class PlaybackSession {
         cancelRetry();
         current = channel;
         retries = 0;
+        onlyTuning = true;
         tune();
     }
 
@@ -142,6 +194,7 @@ final class PlaybackSession {
         if (!active() || current == null || blocked) return;
         cancelRetry();
         retries = 0;
+        onlyTuning = true;
         requestAudio();
         tune();
     }
@@ -216,6 +269,7 @@ final class PlaybackSession {
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         connectionLost = false;
+        answered = false;
         reason = -1;
         tuneStarted = SystemClock.elapsedRealtime();
         Log.i(TAG, "tune");
@@ -231,12 +285,14 @@ final class PlaybackSession {
 
             @Override public void onTimeShiftStatusChanged(String id, int status) {
                 if (this != callback) return;
+                answered();
                 shiftAvailable = status == TvInputManager.TIME_SHIFT_STATUS_AVAILABLE;
                 if (!shiftAvailable) shifted = false;
             }
 
             @Override public void onSignalStrengthUpdated(String id, int value) {
                 if (this != callback) return;
+                answered();
                 switch (value) {
                     case TvInputManager.SIGNAL_STRENGTH_STRONG: strength = R.string.strength_strong; break;
                     case TvInputManager.SIGNAL_STRENGTH_WEAK: strength = R.string.strength_weak; break;
@@ -246,13 +302,18 @@ final class PlaybackSession {
             }
 
             @Override public void onTracksChanged(String id, List<android.media.tv.TvTrackInfo> available) {
-                if (this == callback && available != null) tracks.restore(view, available);
+                if (this != callback) return;
+                answered();
+                if (available != null) tracks.restore(view, available);
             }
 
             @Override public void onVideoAvailable(String id) {
                 if (this != callback || blocked) return;
                 if (first) Log.i(TAG, "first video");
                 first = false;
+                answered();
+                notOnlyTuning();
+                if (input != null) input.onVideo();
                 cancelRetry();
                 healthy = true;
                 retries = 0;
@@ -265,6 +326,8 @@ final class PlaybackSession {
 
             @Override public void onVideoUnavailable(String id, int reason) {
                 if (this != callback) return;
+                answered();
+                if (reason != TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING) notOnlyTuning();
                 PlaybackSession.this.reason = reason;
                 Log.i(TAG, "video unavailable reason=" + reason);
                 unavailable(reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING);
@@ -272,6 +335,8 @@ final class PlaybackSession {
 
             @Override public void onContentBlocked(String id, TvContentRating rating) {
                 if (this != callback) return;
+                answered();
+                notOnlyTuning();
                 view.setKeepScreenOn(false);
                 blocked = true;
                 healthy = false;
@@ -312,6 +377,8 @@ final class PlaybackSession {
         // timeout for a connected tuner that is still acquiring a signal.
         if (connectionLost || blocked) return;
         connectionLost = true;
+        answered();
+        notOnlyTuning();
         shiftAvailable = shifted = false;
         strength = R.string.strength_unknown;
         cancelRetry();
@@ -329,7 +396,9 @@ final class PlaybackSession {
 
     private void retry() {
         pending = false;
+        handler.removeCallbacks(silent);
         if (current == null || healthy || blocked) return;
+        reportStuck();
         if (!active() || retries >= MAX_RETRIES) {
             Log.w(TAG, "retry stopped retries=" + retries + " reason=" + reason
                     + " lost=" + connectionLost + " ms=" + (SystemClock.elapsedRealtime() - tuneStarted));
@@ -350,11 +419,13 @@ final class PlaybackSession {
         if (pending || !active()) return;
         Log.i(TAG, "retry scheduled");
         pending = true;
+        if (!answered) handler.postDelayed(silent, SILENT_MS);
         handler.postDelayed(retry, connectionLost ? (retries == 0 ? 1500 : 4000) : TIMEOUT_MS);
     }
 
     private void cancelRetry() {
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(silent);
         pending = false;
     }
 

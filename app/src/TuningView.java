@@ -20,7 +20,11 @@ import java.util.concurrent.Executor;
 final class TuningView extends FrameLayout {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor worker;
+    private static final int SLOW_SECONDS = 5;
     private final Runnable reveal = this::reveal;
+    private final Runnable count = this::count;
+    private final TextView slow;
+    private int seconds;
     private final ImageView logo;
     private final TextView station;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -54,6 +58,16 @@ final class TuningView extends FrameLayout {
         tile.topMargin = dp(8);
         addView(logo, tile);
 
+        slow = new TextView(context);
+        slow.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        slow.setGravity(Gravity.CENTER);
+        slow.setTextColor(0xffb2b7cb);
+        slow.setTextSize(15);
+        slow.setSingleLine();
+        LayoutParams below = new LayoutParams(LayoutParams.MATCH_PARENT, dp(32), Gravity.TOP);
+        below.topMargin = dp(96);
+        addView(slow, below);
+
         sweep.setDuration(1250);
         sweep.setRepeatMode(ValueAnimator.REVERSE);
         sweep.setRepeatCount(ValueAnimator.INFINITE);
@@ -72,12 +86,22 @@ final class TuningView extends FrameLayout {
         channel = next;
         generation++;
         main.removeCallbacks(reveal);
+        main.removeCallbacks(count);
+        slow.setText(null);
+        seconds = SLOW_SECONDS;
         sweep.cancel();
         setVisibility(GONE);
         logo.setImageBitmap(null);
         if (next == null) return;
         main.postDelayed(reveal, 220);
+        main.postDelayed(count, SLOW_SECONDS * 1000);
         loadLogo(next, generation);
+    }
+
+    // A quick channel change never shows the text. A slow one shows that time passes.
+    private void count() {
+        slow.setText(getContext().getString(R.string.tuning_slow, seconds++));
+        main.postDelayed(count, 1000);
     }
 
     private void reveal() {

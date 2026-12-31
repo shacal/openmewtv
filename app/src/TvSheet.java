@@ -60,6 +60,7 @@ final class TvSheet extends Dialog {
 
     private final LinearLayout panel;
     private final TextView heading;
+    private TextView body;
     private final ListView list;
     private final BaseAdapter rows;
 
@@ -77,6 +78,14 @@ final class TvSheet extends Dialog {
         TvSheet sheet = new TvSheet(owner, owner.getString(title), message,
                 Arrays.asList(owner.getString(android.R.string.cancel)), null);
         sheet.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        sheet.open(0);
+        return sheet;
+    }
+
+    static TvSheet ask(Activity owner, int title, String message, int[] labels, IntConsumer pick) {
+        List<String> items = new java.util.ArrayList<>();
+        for (int label : labels) items.add(owner.getString(label));
+        TvSheet sheet = new TvSheet(owner, owner.getString(title), message, items, pick);
         sheet.open(0);
         return sheet;
     }
@@ -110,7 +119,7 @@ final class TvSheet extends Dialog {
         panel.addView(heading, MATCH_PARENT, WRAP_CONTENT);
         setTitle(title);
         if (message != null) {
-            TextView body = text(16, SECONDARY, 15);
+            body = text(16, SECONDARY, 15);
             body.setText(message);
             body.setPadding(dp(12), 0, dp(12), dp(16));
             panel.addView(body, MATCH_PARENT, WRAP_CONTENT);
@@ -177,6 +186,10 @@ final class TvSheet extends Dialog {
             panel.animate().translationX(0f).alpha(1f).setDuration(140)
                     .setInterpolator(new DecelerateInterpolator()).start();
         }
+    }
+
+    void setMessage(String message) {
+        body.setText(message);
     }
 
     @Override public void setTitle(CharSequence title) {

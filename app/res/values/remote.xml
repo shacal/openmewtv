@@ -1,4 +1,4 @@
 <resources>
     <string name="remote_label">OpenMewTV remote buttons</string>
-    <string name="remote_description">While the device is awake and unlocked, GUIDE opens the OpenMewTV guide and TV returns to live TV, even from other apps. The service blocks the four RemoteG20 app buttons. It does not read screen content or record key presses.</string>
+    <string name="remote_description">While the device is awake and unlocked, GUIDE opens the OpenMewTV guide and TV returns to live TV, even from other apps. The service blocks the four RemoteG20 app buttons. If the built-in tuner stops responding, it can restart the device after a notice you can cancel. For that it opens the power menu and finds the Restart button. It does not read other screen content or record key presses.</string>
 </resources>

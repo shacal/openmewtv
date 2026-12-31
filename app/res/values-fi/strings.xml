@@ -11,6 +11,11 @@
     <string name="unnamed">Nimetön kanava</string>
     <string name="tuning">Avataan kanavaa…</string>
     <string name="no_video">Ei kuvaa. Avaa kanava uudelleen pitämällä OK pohjassa kaksi sekuntia.</string>
+    <string name="tuning_slow">Avataan kanavaa · %1$d s</string>
+    <string name="restart_title">TV-laite käynnistyy pian uudelleen</string>
+    <string name="restart_message">Viritin ei vastaa. Laite käynnistyy uudelleen %1$d sekunnin kuluttua, jotta kanavat palaavat. Tämä kestää noin minuutin.</string>
+    <string name="restart_cancel">Älä käynnistä uudelleen</string>
+    <string name="restart_now">Käynnistä nyt</string>
     <string name="not_opened">Kanava ei auennut. Yritä uudelleen pitämällä OK pohjassa kaksi sekuntia. Jos muutkaan kanavat eivät aukea, käynnistä TV-laite uudelleen.</string>
     <string name="blocked">Katselu on estetty. Avaa ohjelmaopas OK-painikkeella.</string>
     <string name="station">%1$s  %2$s</string>
