@@ -43,6 +43,7 @@ final class PlaybackSession {
     private final Runnable releaseFocus = this::releaseAudio;
     private final Runnable retryFocus = this::retryAudio;
     private static final int TIMEOUT_MS = 15000;
+    private static final int SILENT_MS = 10000;
     private static final int MAX_RETRIES = 2;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TvView view;
@@ -63,6 +64,7 @@ final class PlaybackSession {
     private int reason = -1;
     private long tuneStarted;
     private final Runnable retry = this::retry;
+    private final Runnable silent = this::reportStuck;
 
     PlaybackSession(TvView view, TextView notice, TuningView loader, TrackMenu tracks) {
         this.tracks = tracks;
@@ -92,6 +94,10 @@ final class PlaybackSession {
         TvInputInfo info = inputs == null ? null : inputs.getTvInputInfo(id);
         return info != null && (info.getServiceInfo().applicationInfo.flags
                 & ApplicationInfo.FLAG_SYSTEM) != 0;
+    }
+
+    private void reportStuck() {
+        if (input != null && inputStuck()) input.onInputStuck();
     }
 
     private void answered() {
@@ -146,6 +152,7 @@ final class PlaybackSession {
         updateLoader();
         // Keep the in-flight tune across a brief pause (including singleTask HOME).
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(silent);
         handler.removeCallbacks(retryFocus);
         focusRetries = 0;
         handler.removeCallbacks(releaseFocus);
@@ -389,8 +396,9 @@ final class PlaybackSession {
 
     private void retry() {
         pending = false;
+        handler.removeCallbacks(silent);
         if (current == null || healthy || blocked) return;
-        if (input != null && inputStuck()) input.onInputStuck();
+        reportStuck();
         if (!active() || retries >= MAX_RETRIES) {
             Log.w(TAG, "retry stopped retries=" + retries + " reason=" + reason
                     + " lost=" + connectionLost + " ms=" + (SystemClock.elapsedRealtime() - tuneStarted));
@@ -411,11 +419,13 @@ final class PlaybackSession {
         if (pending || !active()) return;
         Log.i(TAG, "retry scheduled");
         pending = true;
+        if (!answered) handler.postDelayed(silent, SILENT_MS);
         handler.postDelayed(retry, connectionLost ? (retries == 0 ? 1500 : 4000) : TIMEOUT_MS);
     }
 
     private void cancelRetry() {
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(silent);
         pending = false;
     }
 

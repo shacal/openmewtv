@@ -122,12 +122,13 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         }
     };
 
-    private static final int RESTART_NOTICE_MS = 15000;
+    private static final int RESTART_NOTICE_SECONDS = 10;
     // The input may still be starting soon after boot.
     private static final int BOOT_MS = 120000;
     private RestartHistory restarts;
     private TvSheet restartNotice;
-    private final Runnable restartNow = () -> restartDevice();
+    private int restartSeconds;
+    private final Runnable restartTick = this::restartTick;
 
     private boolean started;
     private final TrackMenu tracks = new TrackMenu();
@@ -153,7 +154,10 @@ public final class MainActivity extends Activity implements RemoteService.Listen
         notice.setPadding(dp(48), dp(27), dp(48), dp(27));
         root.addView(notice);
         TuningView tuning = new TuningView(this, worker);
-        root.addView(tuning, new FrameLayout.LayoutParams(dp(240), dp(104), Gravity.CENTER));
+        // The slow text sits below the bar without moving the logo and the bar.
+        FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(dp(240), dp(136), Gravity.CENTER);
+        place.topMargin = dp(32);
+        root.addView(tuning, place);
         playback = new PlaybackSession(player, notice, tuning, tracks);
         restarts = new RestartHistory(getSharedPreferences("restart", MODE_PRIVATE));
         playback.setInputListener(new PlaybackSession.InputListener() {
@@ -777,14 +781,25 @@ public final class MainActivity extends Activity implements RemoteService.Listen
                 || !restarts.allowed() || !RemoteService.canRestartDevice()) return;
         Log.w(TAG, "restart offered");
         clearBanner();
-        TvSheet sheet = TvSheet.ask(this, R.string.restart_title, R.string.restart_message,
+        restartSeconds = RESTART_NOTICE_SECONDS;
+        TvSheet sheet = TvSheet.ask(this, R.string.restart_title,
+                getString(R.string.restart_message, restartSeconds),
                 new int[]{R.string.restart_cancel, R.string.restart_now}, index -> {
                     if (index == 1) restartDevice();
                     else restartCancelled();
                 });
         restartNotice = sheet;
         sheet.setOnCancelListener(dialog -> restartCancelled());
-        root.postDelayed(restartNow, RESTART_NOTICE_MS);
+        root.postDelayed(restartTick, 1000);
+    }
+
+    private void restartTick() {
+        if (--restartSeconds <= 0) {
+            restartDevice();
+            return;
+        }
+        restartNotice.setMessage(getString(R.string.restart_message, restartSeconds));
+        root.postDelayed(restartTick, 1000);
     }
 
     private void restartCancelled() {
@@ -794,7 +809,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
     }
 
     private void closeRestart() {
-        root.removeCallbacks(restartNow);
+        root.removeCallbacks(restartTick);
         TvSheet sheet = restartNotice;
         restartNotice = null;
         if (sheet != null) sheet.dismiss();

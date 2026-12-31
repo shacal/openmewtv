@@ -12,8 +12,9 @@
     <string name="unnamed">Unnamed channel</string>
     <string name="tuning">Tuning…</string>
     <string name="no_video">No video. Hold OK for two seconds to reopen this channel.</string>
+    <string name="tuning_slow">Opening the channel · %1$d s</string>
     <string name="restart_title">The TV device restarts soon</string>
-    <string name="restart_message">The tuner does not respond. The device restarts in 15 seconds to bring the channels back. This takes about a minute.</string>
+    <string name="restart_message">The tuner does not respond. The device restarts in %1$d s to bring the channels back. This takes about a minute.</string>
     <string name="restart_cancel">Do not restart</string>
     <string name="restart_now">Restart now</string>
     <string name="not_opened">The channel did not open. Hold OK for two seconds to try again. If other channels fail too, restart the TV device.</string>
