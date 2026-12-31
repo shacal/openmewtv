@@ -113,7 +113,10 @@ Installation leaves the existing default in place.
   Optional extra rows in `.local/lineup.tsv` follow the same tab-separated format.
   The build merges them into generated resources and rejects conflicting entries.
   No DVB provider rows are modified. Register IPTV via the separate input.
-- English is the default UI. Finnish follows the system locale. In Finnish,
+- English is the default UI. The menus follow the system language or the one
+  chosen in TV settings, from 70 languages. Finnish is maintained by hand. The
+  other 68 are machine translations without native review, and corrections are
+  welcome. In Finnish,
   the 15 mapped Finnish channels use explicitly Finnish titles and descriptions
   from the [FI1 XMLTV feed](https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz).
   A national download discloses the client IP to the host but sends no viewing

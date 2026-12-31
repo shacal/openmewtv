@@ -5,7 +5,7 @@ to permissions, channel storage or network access before implementation.
 
 1. Branch from the current development branch. Keep each change focused.
 2. Write documentation and code in English. Update Finnish and English UI
-   strings together. Use synthetic playlists and listings in tests.
+   strings together, and the other languages in the same change. Use synthetic playlists and listings in tests.
 3. Follow the [build checks](README.md) and [emulator guide](docs/tv-emulator.md).
    Run `node --test tests/installer.test.mjs` for installer changes.
 4. Include reproduction steps, results and untested cases. Update
