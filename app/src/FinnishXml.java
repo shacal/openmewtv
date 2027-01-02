@@ -28,11 +28,17 @@ final class FinnishXml extends DefaultHandler {
     private int depth;
     private boolean collecting;
 
-    private FinnishXml(Sink sink) {
+    private final String language;
+    private FinnishXml(Sink sink, String language) {
         this.sink = sink;
+        this.language = language;
     }
 
     static void parse(InputStream input, Sink sink) throws Exception {
+        parse(input, "fi", sink);
+    }
+
+    static void parse(InputStream input, String language, Sink sink) throws Exception {
         // Force UTF-8 so an encoding declaration cannot bypass the byte check.
         InputStream guarded = new InputStream() {
             private static final String DTD = "<!DOCTYPE";
@@ -63,7 +69,7 @@ final class FinnishXml extends DefaultHandler {
         reader.mark(1);
         if (reader.read() != 0xfeff) reader.reset();
         try {
-            SAXParserFactory.newInstance().newSAXParser().parse(new InputSource(reader), new FinnishXml(sink));
+            SAXParserFactory.newInstance().newSAXParser().parse(new InputSource(reader), new FinnishXml(sink, language));
         } catch (SAXException e) {
             if (e.getCause() instanceof IOException) throw (IOException) e.getCause();
             throw e;
@@ -83,8 +89,9 @@ final class FinnishXml extends DefaultHandler {
             title = description = "";
         } else if (depth == 3 && channel != null && ("title".equals(name) || "desc".equals(name))) {
             String lang = a.getValue("lang");
-            collecting = "fi".equalsIgnoreCase(lang) || "fin".equalsIgnoreCase(lang)
-                    || "fi-FI".equalsIgnoreCase(lang);
+            collecting = language.isEmpty() ? lang == null || lang.isEmpty()
+                    : language.equalsIgnoreCase(lang) || ("fi".equals(language) &&
+                    ("fin".equalsIgnoreCase(lang) || "fi-FI".equalsIgnoreCase(lang)));
             text.setLength(0);
         }
     }

@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="fi.rembo.openmewtv" android:versionCode="17" android:versionName="1.0.0">
+    package="fi.rembo.openmewtv" android:versionCode="18" android:versionName="1.1.0">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" />
     <uses-feature android:name="android.software.live_tv" />

@@ -73,9 +73,9 @@ can rebuild both packages. Signing keys remain private. Device manufacturers
 distributing modified versions must assess GPLv3 installation information
 requirements separately.
 
-## Offline signing on macOS for 1.0.0
+## Offline signing on macOS for 1.1.0
 
-Use a clean local main checkout with the reviewed tag v1.0.0 at HEAD.
+Use a clean local main checkout with the reviewed tag v1.1.0 at HEAD.
 Before disconnecting, verify the artifact digest against the successful
 main push run for that full commit SHA. Extract its ZIP into a directory
 named unsigned-tv-<full SHA>, preserving app/out/unsigned.apk and

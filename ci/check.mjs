@@ -28,7 +28,7 @@ for (const module of ['app','iptv-input']) {
 if (process.argv.includes('--build-only')) process.exit(0);
 run('node','app/test/locales.mjs');
 const tests = fs.globSync('app/test/*Test.java');
-const sources = 'LogoLight Channel ChannelNumber ChannelFilter TrackChoice RemoteKeys RemoteShortcuts Lineup GuideLayout GuideDays WatchPlan OneShot RestartLimit FinnishXml'.split(' ');
+const sources = 'LogoLight Channel ChannelNumber ChannelFilter TrackChoice RemoteKeys RemoteShortcuts Lineup GuideLayout GuideDays WatchPlan OneShot RestartLimit FinnishXml HybridGuide'.split(' ');
 run('javac','--release','8','-d','app/out/test',...sources.map(s=>'app/src/'+s+'.java'),...tests);
 for(const file of tests) run('java','-ea','-cp','app/out/test','fi.rembo.openmewtv.'+file.split('/').pop().slice(0,-5));
 run('node','--test','--test-concurrency=1','iptv-input/test/check.mjs',...fs.globSync(['tools/*/*.test.mjs','tests/*.test.mjs']));

@@ -8,18 +8,18 @@ export function verifyCheckout(git) {
   assert.equal(git('symbolic-ref', '--quiet', 'HEAD'), 'refs/heads/main');
   const head = git('rev-parse', 'HEAD');
   assert.match(head, /^[a-f0-9]{40}$/);
-  assert.equal(git('rev-parse', '--verify', 'refs/tags/v1.0.0^{commit}'), head);
+  assert.equal(git('rev-parse', '--verify', 'refs/tags/v1.1.0^{commit}'), head);
   assert.equal(git('status', '--porcelain', '--untracked-files=all'), '');
   return head;
 }
 
 export function checkPackage(manifest, badging, id, code) {
   assert(manifest.includes('package="' + id + '"'));
-  assert(manifest.includes('android:versionName="1.0.0"'));
+  assert(manifest.includes('android:versionName="1.1.0"'));
   assert(manifest.includes('android:versionCode="' + code + '"'));
   assert.equal(badging.match(/^package: name='([^']+)'/m)?.[1], id);
   assert.equal(badging.match(/^package: .* versionCode='([^']+)'/m)?.[1], String(code));
-  assert.equal(badging.match(/^package: .* versionName='([^']+)'/m)?.[1], '1.0.0');
+  assert.equal(badging.match(/^package: .* versionName='([^']+)'/m)?.[1], '1.1.0');
 }
 
 export function offlineSigning(args, signer, temp) {
@@ -39,7 +39,7 @@ export function offlineSigning(args, signer, temp) {
     assert(fs.statSync(file).isFile());
     assert(!file.startsWith(fs.realpathSync('.') + path.sep));
   }
-  const packages = [['app', 'fi.rembo.openmewtv', 17], ['iptv-input', 'fi.rembo.etvinput', 4]];
+  const packages = [['app', 'fi.rembo.openmewtv', 18], ['iptv-input', 'fi.rembo.etvinput', 5]];
   const inputs = packages.map(([module,id,code]) => {
     const file = path.join(root, module, 'out', 'unsigned.apk');
     assert.equal(fs.realpathSync(file), file);

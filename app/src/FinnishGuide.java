@@ -71,7 +71,7 @@ final class FinnishGuide {
                 return;
             }
             try {
-                byte[] compressed = download();
+                byte[] compressed = download(SOURCE);
                 Map<String,List<Program>> fresh = parse(new ByteArrayInputStream(compressed), now);
                 schedule = fresh;
                 changed.run();
@@ -104,8 +104,8 @@ final class FinnishGuide {
         return data;
     }
 
-    private static byte[] download() throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL(SOURCE).openConnection();
+    static byte[] download(String source) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(source).openConnection();
         conn.setInstanceFollowRedirects(false);
         conn.setConnectTimeout(6000);
         conn.setReadTimeout(10000);

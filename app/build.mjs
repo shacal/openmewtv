@@ -53,6 +53,28 @@ if (localAssets && fs.existsSync(path.join(here, extra))) addLineup(extra);
 fs.cpSync(path.join(here, 'res'), path.join(here, 'out/res'), { recursive: true });
 fs.writeFileSync(path.join(here, 'out/res/raw/lineup.tsv'), rows.join('\n') + '\n');
 fs.mkdirSync(path.join(here, 'out/assets/logos'), { recursive: true });
+const guide = path.join(here, '../.local/guide.tsv');
+if (localAssets && fs.existsSync(guide)) {
+  const mapped = new Set(), feeds = new Map(), ids = new Set(), lines = [];
+  for (const line of fs.readFileSync(guide, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const [key, id, language, source, unexpected] = line.split('\t');
+    const url = URL.parse(source);
+    if (!keys.has(key) || mapped.has(key) || !id || !/^[\w.@+-]{1,128}$/.test(id) ||
+        !language || !/^(?:-|[a-z]{2,3}(?:-[a-zA-Z]{2})?)$/.test(language) ||
+        unexpected !== undefined || !url || url.protocol !== 'https:' ||
+        url.username || url.password || url.search || url.hash || source !== url.href)
+      throw Error('Invalid or duplicate guide mapping at row ' + (lines.length + 1));
+    if ((feeds.has(source) && feeds.get(source) !== language) || ids.has(source + '\t' + id))
+      throw Error('Use one language per feed and unique XMLTV IDs per source');
+    mapped.add(key);
+    ids.add(source + '\t' + id);
+    feeds.set(source, language);
+    if (feeds.size > 8 || mapped.size > 256) throw Error('Too many XMLTV mappings');
+    lines.push(line);
+  }
+  fs.writeFileSync(path.join(here, 'out/assets/guide.tsv'), lines.join('\n'));
+}
 for (const key of localAssets ? keys : []) {
   const file = path.join(here, '../.local/logos', key + '.png');
   if (fs.existsSync(file)) fs.copyFileSync(file, path.join(here, 'out/assets/logos', key + '.png'));
