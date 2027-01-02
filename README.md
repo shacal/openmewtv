@@ -56,11 +56,10 @@ rights before sharing artwork.
 
 ## Finnish programme guide
 
-With Finnish selected, keep menus, programme titles and descriptions in
-Finnish. Check bilingual events with Swedish first, missing translations,
-feed refreshes and the first guide view after standby. Show a clear missing
-listing when Finnish data is unavailable. Changing the UI language alone
-cannot recover translations missing from the source.
+With Finnish selected, check bilingual events, missing translations,
+feed refreshes and the first guide view after standby. When no matching
+Finnish supplement exists, the original DVB or IPTV listing remains
+available in its source language. A gap with no listing is labelled.
 
 ## 1.0.0 (player code 17, IPTV input code 4)
 
@@ -117,12 +116,12 @@ Installation leaves the existing default in place.
   chosen in TV settings, from 70 languages. Finnish is maintained by hand. The
   other 68 are machine translations without native review, and corrections are
   welcome. In Finnish,
-  the 15 mapped Finnish channels use explicitly Finnish titles and descriptions
+  the 15 mapped Finnish channels supplement Android listings with explicitly Finnish data
   from the [FI1 XMLTV feed](https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz).
   A national download discloses the client IP to the host but sends no viewing
   history or channel selections. The app caches the feed privately for 12 hours,
-  retaining up to 170 hours of upcoming listings in memory. Missing data is labelled.
-  Other channels use Android listings in the language supplied by their input.
+  retaining up to 170 hours of upcoming listings in memory. The [hybrid guide](docs/hybrid-guide.md)
+  keeps DVB and IPTV timings, fills gaps and supports extra XMLTV feeds in private builds.
 - Android logos have priority. For a private build, optionally run
   `node tools/logos.mjs` and inspect .local/logos before building. The
   [community index](https://iptv-org.github.io/api/) does not grant rights

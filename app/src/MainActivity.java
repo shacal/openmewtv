@@ -349,7 +349,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
                 for (int i = 0; i < channels.size(); i++) stationLabels.put(channels.get(i).id, labels.get(i));
                 applyChannelFilter(null);
                 editButton.setEnabled(true);
-                if (FinnishGuide.enabled(this)) updateListings();
+                updateListings();
                 status.setVisibility(View.GONE);
                 list.setOnItemClickListener((parent, view, position, id) -> play(this.channels.get(position)));
                 list.setVisibility(View.VISIBLE);
@@ -441,14 +441,16 @@ public final class MainActivity extends Activity implements RemoteService.Listen
     }
 
     private void updateListings() {
-        FinnishGuide.refresh(getApplicationContext(), () -> runOnUiThread(() -> {
+        Runnable changed = () -> runOnUiThread(() -> {
             if (!started || channels == null) return;
             list.invalidateViews();
             if (guide != null) guide.reload();
-            else if (bannerChannel != null && FinnishGuide.supported(bannerChannel)) {
+            else if (bannerChannel != null) {
                 loadBanner(bannerChannel);
             }
-        }));
+        });
+        if (FinnishGuide.enabled(this)) FinnishGuide.refresh(getApplicationContext(), changed);
+        ExtraGuide.refresh(getApplicationContext(), changed);
     }
 
     private void showRetry(int text) {
@@ -627,7 +629,7 @@ public final class MainActivity extends Activity implements RemoteService.Listen
             dismissGuide();
             return;
         }
-        if (FinnishGuide.enabled(this)) updateListings();
+        updateListings();
         // Read the cursor before hiding the list. Only OK changes an active channel.
         Channel focus = highlighted();
         boolean needVideo = selected == null;

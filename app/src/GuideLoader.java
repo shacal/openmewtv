@@ -123,28 +123,32 @@ final class GuideLoader {
 
     private Row query(Channel channel, long start, long end, CancellationSignal signal) {
         long id = channel.id;
-        if (FinnishGuide.enabled(context) && FinnishGuide.supported(channel)) {
-            List<GuideLayout.Program> fi = FinnishGuide.listings(channel, start, end);
-            if (fi.isEmpty()) return failed(R.string.fi_missing);
-            return new Row(GuideLayout.entries(fi, start, end), R.string.fi_missing);
-        }
+        boolean fi = FinnishGuide.enabled(context) && FinnishGuide.supported(channel);
+        List<GuideLayout.Program> xml = fi ? FinnishGuide.listings(channel, start, end)
+                : Collections.emptyList();
+        List<GuideLayout.Program> extra = ExtraGuide.listings(channel, start, end);
+        if (!extra.isEmpty()) xml = HybridGuide.merge(xml, extra);
+        int status = fi ? R.string.fi_missing : R.string.guide_gap;
         List<GuideLayout.Program> programs = new ArrayList<>();
         try (Cursor c = resolver.query(TvContract.buildProgramsUriForChannel(id, start, end),
                 COLUMNS, null, null, null, signal)) {
-            if (c == null) return failed(R.string.guide_error);
-            while (!signal.isCanceled() && programs.size() < 512 && c.moveToNext()) {
+            if (c == null && xml.isEmpty()) return failed(R.string.guide_error);
+            while (c != null && !signal.isCanceled() && programs.size() < 512 && c.moveToNext()) {
                 if (c.isNull(0) || c.isNull(1)) continue;
                 String description = c.getString(4);
                 if (description == null || description.trim().isEmpty()) description = c.getString(3);
                 programs.add(new GuideLayout.Program(c.getLong(0), c.getLong(1), c.getString(2),
                         description, null));
             }
-            return new Row(GuideLayout.entries(programs, start, end), R.string.guide_gap);
         } catch (SecurityException denied) {
-            return failed(R.string.guide_denied);
+            if (xml.isEmpty()) return failed(R.string.guide_denied);
+            programs.clear();
         } catch (RuntimeException unavailable) {
-            return failed(R.string.guide_error);
+            if (xml.isEmpty()) return failed(R.string.guide_error);
+            programs.clear();
         }
+        if (programs.isEmpty() && xml.isEmpty() && fi) return failed(status);
+        return new Row(GuideLayout.entries(HybridGuide.merge(programs, xml), start, end), status);
     }
 
     private static Row failed(int status) {
