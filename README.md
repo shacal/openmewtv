@@ -61,7 +61,10 @@ feed refreshes and the first guide view after standby. When no matching
 Finnish supplement exists, the original DVB or IPTV listing remains
 available in its source language. A gap with no listing is labelled.
 
-## 1.0.0 (player code 17, IPTV input code 4)
+## 1.1.0 (player code 18, IPTV input code 5)
+
+This version adds a [hybrid guide](docs/hybrid-guide.md) for DVB and IPTV,
+translated menus and recovery options for stalled tuning on supported devices.
 
 You can select OpenMewTV as the default HOME app in Android settings.
 Installation leaves the existing default in place.
